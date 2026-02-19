@@ -6,8 +6,10 @@ public sealed partial class MainPage : Page
     {
         this.InitializeComponent();
     }
-    private void ToggleVisibility_Click(object sender, RoutedEventArgs e)
+    private async void ToggleVisibility_Click(object sender, RoutedEventArgs e)
     {
+        await MyWebView.EnsureCoreWebView2Async();
+
         // Issue 1: Each toggle produces a white flash
         MyWebView.Visibility = MyWebView.Visibility == Visibility.Visible
             ? Visibility.Collapsed
@@ -15,20 +17,22 @@ public sealed partial class MainPage : Page
         StatusText.Text = $"Visibility: {MyWebView.Visibility}";
     }
 
-    private void Recreate_Click(object sender, RoutedEventArgs e)
+    private async void Recreate_Click(object sender, RoutedEventArgs e)
     {
-        // Issue 1 + 2: Recreating produces white flash AND position flash at screen origin
-        var parent = (Grid)MyWebView.Parent;
-        var source = MyWebView.Source;
-        parent.Children.Remove(MyWebView);
+        await MyWebView.EnsureCoreWebView2Async();
+
+        // Issue 1 + 2: Recreating produces white flash AND position flash at screen origin      
+        var source = MyWebView.Source;        
+
+        WebViewContainer.Children.Remove(MyWebView);
 
         var newWebView = new WebView2
         {
-            Source = source,
-            DefaultBackgroundColor = Windows.UI.Color.FromArgb(255, 30, 30, 30)
+            Source = source
         };
+
         Grid.SetRow(newWebView, 0);
-        parent.Children.Insert(0, newWebView);
+        WebViewContainer.Children.Insert(0, newWebView);
         MyWebView = newWebView;
 
         StatusText.Text = "Recreated";
